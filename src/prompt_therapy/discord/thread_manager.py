@@ -18,7 +18,7 @@ class ThreadManager:
     - Handle thread timeout/cleanup
     """
     
-    THREAD_NAME_PREFIX = "🔮 Prompt Polish"
+    THREAD_NAME_PREFIX = "🛋️ Prompt Therapy"
     THREAD_AUTO_ARCHIVE_DURATION = 60  # minutes
     
     def __init__(self, bot: discord.Bot):
@@ -55,7 +55,7 @@ class ThreadManager:
                 name=thread_name,
                 type=discord.ChannelType.private_thread,
                 auto_archive_duration=self.THREAD_AUTO_ARCHIVE_DURATION,
-                reason=f"Prompt Polisher session for {interaction.user.name}",
+                reason=f"Prompt Therapy session for {interaction.user.name}",
             )
             
             # Add the user to the thread
@@ -86,7 +86,7 @@ class ThreadManager:
             await thread.edit(
                 locked=True,
                 archived=False,  # Keep visible but locked
-                reason="Polishing session completed",
+                reason="Therapy session completed",
             )
             logger.info(f"Locked thread {thread.id}")
             return True
@@ -107,7 +107,7 @@ class ThreadManager:
             await thread.edit(
                 archived=True,
                 locked=True,
-                reason="Polishing session abandoned/timed out",
+                reason="Therapy session abandoned/timed out",
             )
             logger.info(f"Archived thread {thread.id}")
             return True

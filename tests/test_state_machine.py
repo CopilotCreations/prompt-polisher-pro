@@ -1,7 +1,7 @@
 """Tests for the state machine implementation."""
 
 import pytest
-from prompt_polisher.core.state_machine import (
+from prompt_therapy.core.state_machine import (
     State,
     StateMachine,
     StateTransitionError,

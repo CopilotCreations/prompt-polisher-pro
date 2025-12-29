@@ -1,4 +1,4 @@
-"""State machine implementation for Prompt Polisher Pro.
+"""State machine implementation for Prompt Therapy.
 
 The state machine enforces strict state transitions and ensures
 the bot cannot skip states or produce output before scope is frozen.

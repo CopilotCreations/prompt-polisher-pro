@@ -1,4 +1,4 @@
-"""Discord bot implementation for Prompt Polisher Pro."""
+"""Discord bot implementation for Prompt Therapy."""
 
 import logging
 import asyncio
@@ -19,17 +19,17 @@ from ..persistence.repository import SessionRepository
 logger = logging.getLogger(__name__)
 
 
-class PromptPolisherBot(commands.Bot):
-    """Main Discord bot for Prompt Polisher Pro.
+class PromptTherapyBot(commands.Bot):
+    """Main Discord bot for Prompt Therapy.
     
-    Manages the polishing workflow through Discord interactions.
+    Manages the therapy workflow through Discord interactions.
     """
     
     def __init__(
         self,
         openai_api_key: str,
         openai_base_url: Optional[str] = None,
-        db_path: str = "prompt_polisher.db",
+        db_path: str = "prompt_therapy.db",
         session_timeout_minutes: int = 60,
         **kwargs,
     ):

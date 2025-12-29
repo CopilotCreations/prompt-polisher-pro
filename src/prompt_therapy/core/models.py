@@ -1,4 +1,4 @@
-"""Core domain models for Prompt Polisher Pro."""
+"""Core domain models for Prompt Therapy."""
 
 from dataclasses import dataclass, field
 from datetime import datetime

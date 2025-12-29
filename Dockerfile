@@ -23,7 +23,7 @@ FROM python:3.11-slim as production
 WORKDIR /app
 
 # Create non-root user for security
-RUN groupadd -r polisher && useradd -r -g polisher polisher
+RUN groupadd -r therapy && useradd -r -g therapy therapy
 
 # Copy virtual environment from builder
 COPY --from=builder /opt/venv /opt/venv
@@ -37,19 +37,19 @@ COPY pyproject.toml .
 RUN pip install --no-cache-dir -e .
 
 # Create data directory for SQLite database
-RUN mkdir -p /app/data && chown -R polisher:polisher /app/data
+RUN mkdir -p /app/data && chown -R therapy:therapy /app/data
 
 # Switch to non-root user
-USER polisher
+USER therapy
 
 # Set environment variables
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
-ENV DATABASE_PATH=/app/data/prompt_polisher.db
+ENV DATABASE_PATH=/app/data/prompt_therapy.db
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD python -c "import prompt_polisher; print('OK')" || exit 1
+    CMD python -c "import prompt_therapy; print('OK')" || exit 1
 
 # Run the bot
-CMD ["prompt-polisher"]
+CMD ["prompt-therapy"]

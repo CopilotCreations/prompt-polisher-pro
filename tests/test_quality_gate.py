@@ -1,8 +1,8 @@
 """Tests for the quality gate."""
 
 import pytest
-from prompt_polisher.core.quality_gate import QualityGate, QualityGateResult
-from prompt_polisher.core.models import Session, PolishedPrompt
+from prompt_therapy.core.quality_gate import QualityGate, QualityGateResult
+from prompt_therapy.core.models import Session, PolishedPrompt
 
 
 class TestQualityGate:
@@ -138,7 +138,7 @@ class TestQualityGateResult:
     
     def test_errors_property(self):
         """Test errors property filters correctly."""
-        from prompt_polisher.core.quality_gate import QualityCheckResult
+        from prompt_therapy.core.quality_gate import QualityCheckResult
         
         checks = [
             QualityCheckResult("check1", True, "OK", "info"),
@@ -153,7 +153,7 @@ class TestQualityGateResult:
     
     def test_warnings_property(self):
         """Test warnings property filters correctly."""
-        from prompt_polisher.core.quality_gate import QualityCheckResult
+        from prompt_therapy.core.quality_gate import QualityCheckResult
         
         checks = [
             QualityCheckResult("check1", False, "Error", "error"),

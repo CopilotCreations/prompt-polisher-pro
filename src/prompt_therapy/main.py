@@ -1,4 +1,4 @@
-"""Main entrypoint for Prompt Polisher Pro Discord bot."""
+"""Main entrypoint for Prompt Therapy Discord bot."""
 
 import asyncio
 import logging
@@ -7,7 +7,7 @@ import sys
 from typing import NoReturn
 
 from .config import load_config
-from .discord.bot import PromptPolisherBot
+from .discord.bot import PromptTherapyBot
 
 logger = logging.getLogger(__name__)
 
@@ -27,13 +27,13 @@ async def main() -> None:
         print(f"Configuration error: {e}", file=sys.stderr)
         sys.exit(1)
     
-    logger.info("Starting Prompt Polisher Pro")
+    logger.info("Starting Prompt Therapy")
     logger.info(f"Database path: {config.database_path}")
     logger.info(f"Session timeout: {config.session_timeout_minutes} minutes")
     logger.info(f"Max clarification loops: {config.max_clarification_loops}")
     
     # Create bot instance
-    bot = PromptPolisherBot(
+    bot = PromptTherapyBot(
         openai_api_key=config.openai_api_key,
         openai_base_url=config.openai_base_url,
         db_path=config.database_path,

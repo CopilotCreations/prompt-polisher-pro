@@ -1,4 +1,4 @@
-"""Configuration management for Prompt Polisher Pro."""
+"""Configuration management for Prompt Therapy."""
 
 import os
 import logging
@@ -31,7 +31,7 @@ class Config:
     
     # Optional with defaults
     openai_base_url: Optional[str] = None
-    database_path: str = "data/prompt_polisher.db"
+    database_path: str = "data/prompt_therapy.db"
     session_timeout_minutes: int = 60
     log_level: str = "INFO"
     max_clarification_loops: int = 10
@@ -62,7 +62,7 @@ class Config:
             discord_bot_token=discord_token,
             openai_api_key=openai_key,
             openai_base_url=os.getenv("OPENAI_BASE_URL"),
-            database_path=os.getenv("DATABASE_PATH", "data/prompt_polisher.db"),
+            database_path=os.getenv("DATABASE_PATH", "data/prompt_therapy.db"),
             session_timeout_minutes=int(
                 os.getenv("SESSION_TIMEOUT_MINUTES", "60")
             ),

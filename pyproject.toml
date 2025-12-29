@@ -3,14 +3,14 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "prompt-polisher-pro"
+name = "prompt-therapy"
 version = "1.0.0"
 description = "A Discord bot that transforms rough ideas into agent-ready implementation prompts"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.11"
 authors = [
-    {name = "Prompt Polisher Pro Team"}
+    {name = "Prompt Therapy Team"}
 ]
 keywords = [
     "discord",
@@ -50,11 +50,11 @@ dev = [
 ]
 
 [project.scripts]
-prompt-polisher = "prompt_polisher.main:run"
+prompt-therapy = "prompt_therapy.main:run"
 
 [project.urls]
-"Homepage" = "https://github.com/prompt-polisher-pro/prompt-polisher-pro"
-"Bug Tracker" = "https://github.com/prompt-polisher-pro/prompt-polisher-pro/issues"
+"Homepage" = "https://github.com/prompt-therapy/prompt-therapy"
+"Bug Tracker" = "https://github.com/prompt-therapy/prompt-therapy/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

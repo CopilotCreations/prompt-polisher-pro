@@ -2,7 +2,7 @@
 
 import pytest
 from datetime import datetime
-from prompt_polisher.core.models import (
+from prompt_therapy.core.models import (
     Session,
     ClarificationQuestion,
     ClarificationDimension,

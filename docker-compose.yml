@@ -1,24 +1,24 @@
 services:
-  prompt-polisher:
+  prompt-therapy:
     build: .
-    container_name: prompt-polisher-pro
+    container_name: prompt-therapy
     restart: unless-stopped
     env_file:
       - .env
     volumes:
       # Persist database across restarts
-      - polisher-data:/app/data
+      - therapy-data:/app/data
     environment:
-      - DATABASE_PATH=/app/data/prompt_polisher.db
+      - DATABASE_PATH=/app/data/prompt_therapy.db
       - LOG_LEVEL=INFO
     # No ports needed - Discord connection is outbound only
     healthcheck:
-      test: ["CMD", "python", "-c", "import prompt_polisher; print('OK')"]
+      test: ["CMD", "python", "-c", "import prompt_therapy; print('OK')"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 10s
 
 volumes:
-  polisher-data:
+  therapy-data:
     driver: local

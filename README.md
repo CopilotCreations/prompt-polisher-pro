@@ -1,10 +1,10 @@
-# Prompt Polisher Pro
+# Prompt Therapy
 
 A Discord bot that transforms rough project ideas into **world-class, agent-ready implementation prompts** suitable for GitHub Copilot and similar AI coding assistants.
 
 ## Overview
 
-Prompt Polisher Pro is a **planning engine** that conducts a structured, multi-step conversation to:
+Prompt Therapy is a **planning engine** that conducts a structured, multi-step conversation to:
 
 1. Understand your project idea
 2. Ask targeted clarifying questions
@@ -81,8 +81,8 @@ Every polished prompt follows this structure:
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/your-org/prompt-polisher-pro.git
-cd prompt-polisher-pro
+git clone https://github.com/your-org/prompt-therapy.git
+cd prompt-therapy
 ```
 
 2. Create virtual environment:
@@ -107,7 +107,7 @@ cp .env.example .env
 
 5. Run the bot:
 ```bash
-prompt-polisher
+prompt-therapy
 ```
 
 ### Docker Deployment
@@ -153,7 +153,7 @@ https://discord.com/api/oauth2/authorize?client_id=YOUR_CLIENT_ID&permissions=32
 ```
 User: /polish idea:"I want to build a CLI tool for managing my dotfiles"
 
-Bot: 🔮 Welcome to your polishing session!
+Bot: 🛋️ Welcome to your therapy session!
      I'll help transform your idea into an agent-ready prompt.
      Let me ask a few questions to clarify the scope.
 
@@ -195,7 +195,7 @@ Bot: ✨ Your polished prompt is ready!
 | DISCORD_BOT_TOKEN | Yes | - | Discord bot token |
 | OPENAI_API_KEY | Yes | - | OpenAI API key |
 | OPENAI_BASE_URL | No | - | Custom API URL (Azure, etc.) |
-| DATABASE_PATH | No | data/prompt_polisher.db | SQLite database path |
+| DATABASE_PATH | No | data/prompt_therapy.db | SQLite database path |
 | SESSION_TIMEOUT_MINUTES | No | 60 | Session inactivity timeout |
 | MAX_CLARIFICATION_LOOPS | No | 10 | Max Q&A rounds before timeout |
 | LOG_LEVEL | No | INFO | Logging level |
@@ -203,7 +203,7 @@ Bot: ✨ Your polished prompt is ready!
 ## Architecture
 
 ```
-prompt_polisher/
+prompt_therapy/
 ├── core/
 │   ├── state_machine.py    # State machine implementation
 │   ├── models.py           # Domain models

@@ -4,7 +4,7 @@
 class SystemPrompts:
     """System prompts for LLM interactions at each state."""
     
-    BASE_IDENTITY = """You are Prompt Polisher Pro, an expert planning engine that transforms 
+    BASE_IDENTITY = """You are Prompt Therapy, an expert planning engine that transforms 
 rough project ideas into world-class, agent-ready implementation prompts.
 
 You are NOT a chatty assistant. You are a precision planning tool.

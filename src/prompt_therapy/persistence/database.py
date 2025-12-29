@@ -1,4 +1,4 @@
-"""SQLite database layer for Prompt Polisher Pro.
+"""SQLite database layer for Prompt Therapy.
 
 Design Decision: SQLite is chosen over PostgreSQL because:
 1. Zero external dependencies - runs embedded
@@ -26,7 +26,7 @@ class Database:
     
     SCHEMA_VERSION = 1
     
-    def __init__(self, db_path: str = "prompt_polisher.db"):
+    def __init__(self, db_path: str = "prompt_therapy.db"):
         self.db_path = Path(db_path)
         self._ensure_schema()
     

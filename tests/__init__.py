@@ -1,1 +1,1 @@
-"""Tests package for Prompt Polisher Pro."""
+"""Tests package for Prompt Therapy."""
