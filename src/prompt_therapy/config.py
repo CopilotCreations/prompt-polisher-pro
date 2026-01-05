@@ -40,8 +40,15 @@ class Config:
     def from_env(cls) -> "Config":
         """Load configuration from environment variables.
         
+        Reads required and optional configuration values from environment
+        variables and constructs a Config instance.
+        
+        Returns:
+            Config: A new Config instance populated from environment variables.
+        
         Raises:
-            ValueError: If required environment variables are missing
+            ValueError: If required environment variables (DISCORD_BOT_TOKEN,
+                OPENAI_API_KEY) are missing.
         """
         # Required variables
         discord_token = os.getenv("DISCORD_BOT_TOKEN")
@@ -73,12 +80,20 @@ class Config:
         )
     
     def ensure_data_directory(self) -> None:
-        """Ensure the data directory exists."""
+        """Ensure the data directory exists.
+        
+        Creates the parent directory of the database path if it does not
+        already exist, including any intermediate directories.
+        """
         db_path = Path(self.database_path)
         db_path.parent.mkdir(parents=True, exist_ok=True)
     
     def configure_logging(self) -> None:
-        """Configure application logging."""
+        """Configure application logging.
+        
+        Sets up the logging system with a standardized format, applies the
+        configured log level, and reduces verbosity of discord.py loggers.
+        """
         log_format = (
             "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
         )
@@ -101,8 +116,14 @@ class Config:
 def load_config() -> Config:
     """Load and validate configuration.
     
+    Loads configuration from environment variables, ensures the data
+    directory exists, and configures application logging.
+    
     Returns:
-        Validated Config instance
+        Config: A fully initialized and validated Config instance.
+    
+    Raises:
+        ValueError: If required environment variables are missing.
     """
     config = Config.from_env()
     config.ensure_data_directory()

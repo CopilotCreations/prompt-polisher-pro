@@ -51,13 +51,26 @@ class LLMClient:
     }
     
     def __init__(self, api_key: str, base_url: Optional[str] = None):
+        """Initialize the LLM client.
+
+        Args:
+            api_key: OpenAI API key for authentication.
+            base_url: Optional custom base URL for the API endpoint.
+        """
         self.client = AsyncOpenAI(
             api_key=api_key,
             base_url=base_url,
         )
     
     async def process_intake(self, session: Session) -> LLMResponse:
-        """Process the INTAKE state - acknowledge and explain process."""
+        """Process the INTAKE state by acknowledging and explaining the process.
+
+        Args:
+            session: The current session containing the user's initial idea.
+
+        Returns:
+            LLMResponse with acknowledgment content and ready_for_next_state=True.
+        """
         messages = [
             {"role": "system", "content": SystemPrompts.INTAKE},
             {"role": "user", "content": f"My project idea:\n\n{session.initial_idea}"},
@@ -71,7 +84,19 @@ class LLMClient:
         session: Session,
         previous_answers: Optional[str] = None,
     ) -> LLMResponse:
-        """Generate clarifying questions based on session context."""
+        """Generate clarifying questions based on session context.
+
+        Builds context from the session history and generates targeted questions
+        to gather more information about the user's project idea.
+
+        Args:
+            session: The current session with initial idea and any previous Q&A.
+            previous_answers: Optional latest user response to incorporate.
+
+        Returns:
+            LLMResponse containing questions or ready_for_next_state if sufficient
+            information has been gathered.
+        """
         # Build context from session history
         context_parts = [f"Initial idea:\n{session.initial_idea}"]
         
@@ -121,7 +146,17 @@ class LLMClient:
         )
     
     async def generate_scope_summary(self, session: Session) -> LLMResponse:
-        """Generate scope summary for confirmation."""
+        """Generate a scope summary for user confirmation.
+
+        Compiles all gathered information into a structured summary that the
+        user can review and confirm before prompt compilation.
+
+        Args:
+            session: The current session with all clarifications and history.
+
+        Returns:
+            LLMResponse with the scope summary content.
+        """
         # Build full context
         context_parts = [f"Initial idea:\n{session.initial_idea}"]
         
@@ -150,7 +185,17 @@ class LLMClient:
         return LLMResponse(content=response, ready_for_next_state=False)
     
     async def compile_prompt(self, session: Session) -> LLMResponse:
-        """Compile the final polished prompt."""
+        """Compile the final polished prompt from session data.
+
+        Transforms all gathered requirements and clarifications into a
+        comprehensive, structured prompt ready for use with coding agents.
+
+        Args:
+            session: The current session with confirmed scope and all context.
+
+        Returns:
+            LLMResponse with compiled prompt content and parsed_prompt structure.
+        """
         # Build comprehensive context
         context_parts = [
             f"# Original Idea\n{session.initial_idea}",
@@ -190,7 +235,19 @@ class LLMClient:
         current_prompt: str,
         revision_hints: list[str],
     ) -> LLMResponse:
-        """Revise a prompt based on quality gate feedback."""
+        """Revise a prompt based on quality gate feedback.
+
+        Takes feedback from the quality gate and applies targeted improvements
+        to the compiled prompt.
+
+        Args:
+            session: The current session context.
+            current_prompt: The prompt text to be revised.
+            revision_hints: List of specific improvements to apply.
+
+        Returns:
+            LLMResponse with revised prompt content and updated parsed_prompt.
+        """
         hints_text = "\n".join(f"- {h}" for h in revision_hints)
         system_prompt = SystemPrompts.QUALITY_GATE_REVISION.replace(
             "{{revision_hints}}", hints_text
@@ -212,9 +269,16 @@ class LLMClient:
     
     async def check_safety(self, idea: str) -> tuple[bool, str]:
         """Check if a project idea is safe to proceed with.
-        
+
+        Evaluates the user's idea against safety guidelines to ensure it
+        doesn't involve harmful or prohibited content.
+
+        Args:
+            idea: The project idea text to evaluate.
+
         Returns:
-            Tuple of (is_safe, reason)
+            A tuple of (is_safe, reason) where is_safe is True if the idea
+            passes safety checks, and reason contains an explanation if unsafe.
         """
         messages = [
             {"role": "system", "content": SystemPrompts.SAFETY_CHECK},
@@ -239,7 +303,19 @@ class LLMClient:
         state: State,
         max_tokens: Optional[int] = None,
     ) -> str:
-        """Make an LLM API call."""
+        """Make an LLM API call with state-appropriate parameters.
+
+        Args:
+            messages: List of message dicts with 'role' and 'content' keys.
+            state: Current state to determine temperature setting.
+            max_tokens: Optional override for maximum response tokens.
+
+        Returns:
+            The content string from the LLM response.
+
+        Raises:
+            Exception: If the API call fails.
+        """
         temperature = self.TEMPERATURE_BY_STATE.get(state, 0.3)
         
         try:
@@ -255,7 +331,17 @@ class LLMClient:
             raise
     
     def _parse_questions(self, response: str) -> list[ClarificationQuestion]:
-        """Parse clarifying questions from LLM response."""
+        """Parse clarifying questions from LLM response text.
+
+        Extracts numbered questions and associates them with their clarification
+        dimension based on section headers in the response.
+
+        Args:
+            response: Raw LLM response text containing formatted questions.
+
+        Returns:
+            List of ClarificationQuestion objects parsed from the response.
+        """
         questions = []
         current_dimension = ClarificationDimension.PROBLEM_DEFINITION
         priority = 1
@@ -294,7 +380,17 @@ class LLMClient:
         return questions
     
     def _parse_polished_prompt(self, response: str) -> Optional[PolishedPrompt]:
-        """Parse a polished prompt from LLM response."""
+        """Parse a polished prompt from LLM response text.
+
+        Extracts structured sections from the formatted response and builds
+        a PolishedPrompt object with all requirements and specifications.
+
+        Args:
+            response: Raw LLM response text with markdown section headers.
+
+        Returns:
+            PolishedPrompt object if parsing succeeds, None if parsing fails.
+        """
         try:
             sections = {
                 "role": "",
@@ -367,7 +463,16 @@ class LLMClient:
         section_name: str,
         content: list[str],
     ) -> None:
-        """Save parsed content to the appropriate section."""
+        """Save parsed content to the appropriate section dictionary.
+
+        Handles both list-type sections (requirements, edge cases, etc.) and
+        string-type sections (role, objective) appropriately.
+
+        Args:
+            sections: Dictionary to update with parsed content.
+            section_name: Key identifying which section to update.
+            content: List of content lines to process and save.
+        """
         if not content:
             return
         

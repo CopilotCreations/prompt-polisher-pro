@@ -13,13 +13,28 @@ logger = logging.getLogger(__name__)
 
 
 def handle_shutdown(signum, frame) -> NoReturn:
-    """Handle shutdown signals gracefully."""
+    """Handle shutdown signals gracefully.
+
+    Args:
+        signum: The signal number received (e.g., SIGINT, SIGTERM).
+        frame: The current stack frame at the time of the signal.
+
+    Returns:
+        NoReturn: This function exits the process and never returns.
+    """
     logger.info(f"Received signal {signum}, shutting down...")
     sys.exit(0)
 
 
 async def main() -> None:
-    """Main entry point for the bot."""
+    """Main entry point for the bot.
+
+    Loads configuration, initializes the PromptTherapyBot, sets up signal
+    handlers for graceful shutdown, and starts the Discord bot.
+
+    Raises:
+        SystemExit: If configuration loading fails or the bot crashes.
+    """
     # Load configuration
     try:
         config = load_config()
@@ -55,7 +70,11 @@ async def main() -> None:
 
 
 def run() -> None:
-    """Run the bot using asyncio."""
+    """Run the bot using asyncio.
+
+    This is the synchronous entry point that starts the async event loop
+    and runs the main coroutine.
+    """
     asyncio.run(main())
 
 

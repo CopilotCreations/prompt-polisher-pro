@@ -33,6 +33,15 @@ class PromptTherapyBot(commands.Bot):
         session_timeout_minutes: int = 60,
         **kwargs,
     ):
+        """Initialize the Prompt Therapy Discord bot.
+
+        Args:
+            openai_api_key: API key for OpenAI services.
+            openai_base_url: Optional custom base URL for OpenAI API.
+            db_path: Path to the SQLite database file.
+            session_timeout_minutes: Minutes before a session is considered abandoned.
+            **kwargs: Additional arguments passed to commands.Bot.
+        """
         intents = discord.Intents.default()
         intents.message_content = True
         intents.guilds = True
@@ -54,7 +63,11 @@ class PromptTherapyBot(commands.Bot):
         self._active_sessions: dict[int, str] = {}  # thread_id -> session_id
     
     async def setup_hook(self) -> None:
-        """Called when the bot is starting up."""
+        """Set up the bot during startup.
+
+        Registers slash commands, starts background tasks, and syncs
+        commands with Discord.
+        """
         # Register slash commands
         self.tree.add_command(self._polish_command())
         
@@ -66,11 +79,22 @@ class PromptTherapyBot(commands.Bot):
         logger.info("Slash commands synced")
     
     async def on_ready(self) -> None:
-        """Called when the bot is fully connected."""
+        """Handle the bot ready event.
+
+        Called when the bot has successfully connected to Discord and
+        is ready to receive events.
+        """
         logger.info(f"Bot is ready! Logged in as {self.user}")
     
     async def on_message(self, message: discord.Message) -> None:
-        """Handle messages in polishing threads."""
+        """Handle incoming messages in polishing threads.
+
+        Filters out bot messages and non-thread messages, then processes
+        user messages within active polishing sessions.
+
+        Args:
+            message: The Discord message to process.
+        """
         # Ignore bot messages
         if message.author.bot:
             return
@@ -89,7 +113,11 @@ class PromptTherapyBot(commands.Bot):
         await self._handle_session_message(message, session)
     
     def _polish_command(self) -> app_commands.Command:
-        """Create the /polish slash command."""
+        """Create the /polish slash command.
+
+        Returns:
+            The configured Discord application command for polishing prompts.
+        """
         @app_commands.command(
             name="polish",
             description="Transform your rough idea into an agent-ready implementation prompt"
@@ -110,7 +138,16 @@ class PromptTherapyBot(commands.Bot):
         interaction: discord.Interaction,
         idea: str,
     ) -> None:
-        """Handle the /polish slash command."""
+        """Handle the /polish slash command.
+
+        Creates a private thread for the polishing session, performs safety
+        checks on the idea, initializes the session, and starts the
+        clarification workflow.
+
+        Args:
+            interaction: The Discord interaction from the slash command.
+            idea: The user's initial project idea to polish.
+        """
         # Defer response since we'll be doing async work
         await interaction.response.defer(ephemeral=True)
         
@@ -208,7 +245,15 @@ class PromptTherapyBot(commands.Bot):
         message: discord.Message,
         session: Session,
     ) -> None:
-        """Handle a message in an active polishing session."""
+        """Handle a message in an active polishing session.
+
+        Routes the message to the appropriate handler based on the current
+        state of the session's state machine.
+
+        Args:
+            message: The Discord message from the user.
+            session: The active polishing session.
+        """
         thread = message.channel
         user_content = message.content.strip()
         
@@ -245,7 +290,17 @@ class PromptTherapyBot(commands.Bot):
         state_machine: StateMachine,
         user_response: str,
     ) -> None:
-        """Handle user response to clarification questions."""
+        """Handle user response to clarification questions.
+
+        Records user answers, generates follow-up questions or transitions
+        to scope freeze if clarification is complete.
+
+        Args:
+            thread: The Discord thread for the session.
+            session: The active polishing session.
+            state_machine: The session's state machine.
+            user_response: The user's response text.
+        """
         # Check loop limit
         if session.has_exceeded_loop_limit():
             await self.thread_manager.send_error_message(thread, "rate_limit")
@@ -295,7 +350,17 @@ class PromptTherapyBot(commands.Bot):
         state_machine: StateMachine,
         user_response: str,
     ) -> None:
-        """Handle scope confirmation or change requests."""
+        """Handle scope confirmation or change requests.
+
+        If the user confirms, proceeds to prompt compilation and quality
+        checks. If the user requests changes, returns to clarification.
+
+        Args:
+            thread: The Discord thread for the session.
+            session: The active polishing session.
+            state_machine: The session's state machine.
+            user_response: The user's confirmation or change request.
+        """
         # Check for confirmation keywords
         confirmation_keywords = ["confirm", "yes", "approved", "correct", "lgtm", "looks good"]
         is_confirmed = any(kw in user_response.lower() for kw in confirmation_keywords)
@@ -395,7 +460,11 @@ class PromptTherapyBot(commands.Bot):
     
     @tasks.loop(minutes=15)
     async def cleanup_abandoned_sessions(self) -> None:
-        """Background task to clean up abandoned sessions."""
+        """Clean up abandoned sessions periodically.
+
+        Runs every 15 minutes to find sessions that have exceeded the
+        timeout threshold, notifies users, and marks sessions as abandoned.
+        """
         try:
             abandoned = self.repository.get_abandoned_sessions(
                 timeout_minutes=self.session_timeout_minutes
@@ -426,5 +495,9 @@ class PromptTherapyBot(commands.Bot):
     
     @cleanup_abandoned_sessions.before_loop
     async def before_cleanup(self) -> None:
-        """Wait for bot to be ready before starting cleanup task."""
+        """Wait for bot to be ready before starting cleanup task.
+
+        Ensures the bot is fully connected to Discord before the
+        cleanup background task begins execution.
+        """
         await self.wait_until_ready()

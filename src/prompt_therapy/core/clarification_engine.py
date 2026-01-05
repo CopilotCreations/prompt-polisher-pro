@@ -53,10 +53,22 @@ class ClarificationEngine:
     }
     
     def __init__(self, session: Session):
+        """Initialize the clarification engine.
+
+        Args:
+            session: The session to manage clarification for.
+        """
         self.session = session
     
     def get_missing_dimensions(self) -> list[ClarificationDimension]:
-        """Identify dimensions that still need clarification."""
+        """Identify dimensions that still need clarification.
+
+        Analyzes answered questions and conversation history to determine
+        which clarification dimensions have not been adequately addressed.
+
+        Returns:
+            A list of ClarificationDimension values that still need clarification.
+        """
         answered_dimensions = set()
         
         for question in self.session.clarification_questions:
@@ -84,7 +96,18 @@ class ClarificationEngine:
         dimension: ClarificationDimension, 
         text: str
     ) -> bool:
-        """Heuristic check if a dimension is addressed in text."""
+        """Heuristic check if a dimension is addressed in text.
+
+        Uses keyword matching to determine if a dimension may have been
+        addressed in the provided text. Requires at least 2 keyword matches.
+
+        Args:
+            dimension: The clarification dimension to check for.
+            text: The text to search for dimension-related keywords.
+
+        Returns:
+            True if at least 2 keywords for the dimension are found, False otherwise.
+        """
         # Keywords that suggest a dimension might be addressed
         dimension_keywords = {
             ClarificationDimension.PROBLEM_DEFINITION: [
@@ -113,7 +136,15 @@ class ClarificationEngine:
         return matches >= 2
     
     def needs_more_clarification(self) -> bool:
-        """Check if more clarification is needed."""
+        """Check if more clarification is needed.
+
+        Evaluates whether the clarification process should continue based on
+        loop limits, unanswered questions, and missing dimensions.
+
+        Returns:
+            True if more clarification is needed, False if clarification is
+            complete or loop limit has been exceeded.
+        """
         # Check loop limit
         if self.session.has_exceeded_loop_limit():
             return False
@@ -150,7 +181,18 @@ class ClarificationEngine:
         self, 
         questions: list[ClarificationQuestion]
     ) -> str:
-        """Format questions for display to the user."""
+        """Format questions for display to the user.
+
+        Groups questions by dimension and formats them as a numbered list
+        for user-friendly presentation.
+
+        Args:
+            questions: List of clarification questions to format.
+
+        Returns:
+            A formatted string containing the questions, or empty string if
+            no questions provided.
+        """
         if not questions:
             return ""
         
@@ -230,7 +272,15 @@ class ClarificationEngine:
         return answered_count
     
     def get_all_answers_summary(self) -> str:
-        """Get a summary of all answers for scope freeze."""
+        """Get a summary of all answers for scope freeze.
+
+        Compiles all answered questions grouped by dimension into a formatted
+        summary. Long answers are truncated to 500 characters.
+
+        Returns:
+            A formatted string summarizing all answers, or a default message
+            if no clarifications have been recorded.
+        """
         lines = []
         
         for dimension in ClarificationDimension:

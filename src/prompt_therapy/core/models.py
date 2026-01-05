@@ -18,7 +18,11 @@ class ClarificationDimension(Enum):
     
     @property
     def description(self) -> str:
-        """Human-readable description of this dimension."""
+        """Get human-readable description of this dimension.
+
+        Returns:
+            str: A descriptive string explaining what this dimension covers.
+        """
         descriptions = {
             self.PROBLEM_DEFINITION: "Understanding the core problem being solved",
             self.FUNCTIONAL_SCOPE: "Features, capabilities, and user interactions",
@@ -40,6 +44,12 @@ class ClarificationQuestion:
     answer: Optional[str] = None
     
     def to_dict(self) -> dict:
+        """Convert the clarification question to a dictionary.
+
+        Returns:
+            dict: Dictionary representation with question, dimension name,
+                priority, answered status, and answer.
+        """
         return {
             "question": self.question,
             "dimension": self.dimension.name,
@@ -50,6 +60,15 @@ class ClarificationQuestion:
     
     @classmethod
     def from_dict(cls, data: dict) -> "ClarificationQuestion":
+        """Create a ClarificationQuestion instance from a dictionary.
+
+        Args:
+            data: Dictionary containing question, dimension, priority,
+                answered, and optionally answer fields.
+
+        Returns:
+            ClarificationQuestion: A new instance populated from the dictionary.
+        """
         return cls(
             question=data["question"],
             dimension=ClarificationDimension[data["dimension"]],
@@ -69,6 +88,12 @@ class ConversationMessage:
     state_at_time: Optional[str] = None
     
     def to_dict(self) -> dict:
+        """Convert the conversation message to a dictionary.
+
+        Returns:
+            dict: Dictionary representation with role, content,
+                ISO-formatted timestamp, and state_at_time.
+        """
         return {
             "role": self.role,
             "content": self.content,
@@ -78,6 +103,15 @@ class ConversationMessage:
     
     @classmethod
     def from_dict(cls, data: dict) -> "ConversationMessage":
+        """Create a ConversationMessage instance from a dictionary.
+
+        Args:
+            data: Dictionary containing role, content, timestamp (ISO format),
+                and optionally state_at_time fields.
+
+        Returns:
+            ConversationMessage: A new instance populated from the dictionary.
+        """
         return cls(
             role=data["role"],
             content=data["content"],
@@ -102,7 +136,12 @@ class PolishedPrompt:
     delivery_format: str
     
     def to_markdown(self) -> str:
-        """Render the prompt as a markdown document."""
+        """Render the prompt as a markdown document.
+
+        Returns:
+            str: A formatted markdown string with all prompt sections
+                including role, objective, requirements, and guidelines.
+        """
         sections = []
         
         sections.append("# ROLE")
@@ -154,6 +193,12 @@ class PolishedPrompt:
         return "\n".join(sections)
     
     def to_dict(self) -> dict:
+        """Convert the polished prompt to a dictionary.
+
+        Returns:
+            dict: Dictionary representation containing all prompt fields
+                including role, objective, requirements, and guidelines.
+        """
         return {
             "role": self.role,
             "objective": self.objective,
@@ -169,6 +214,15 @@ class PolishedPrompt:
     
     @classmethod
     def from_dict(cls, data: dict) -> "PolishedPrompt":
+        """Create a PolishedPrompt instance from a dictionary.
+
+        Args:
+            data: Dictionary containing all prompt fields (role, objective,
+                non_goals, requirements, guidelines, etc.).
+
+        Returns:
+            PolishedPrompt: A new instance populated from the dictionary.
+        """
         return cls(**data)
 
 
@@ -193,7 +247,13 @@ class Session:
     max_clarification_loops: int = 10
     
     def add_message(self, role: str, content: str, state: str) -> None:
-        """Add a message to the conversation history."""
+        """Add a message to the conversation history.
+
+        Args:
+            role: The role of the message sender ("user", "assistant", or "system").
+            content: The text content of the message.
+            state: The state machine state at the time of the message.
+        """
         self.conversation_history.append(
             ConversationMessage(
                 role=role,
@@ -204,14 +264,30 @@ class Session:
         self.updated_at = datetime.utcnow()
     
     def get_unanswered_questions(self) -> list[ClarificationQuestion]:
-        """Get all unanswered clarification questions."""
+        """Get all unanswered clarification questions.
+
+        Returns:
+            list[ClarificationQuestion]: List of questions that have not
+                been answered yet.
+        """
         return [q for q in self.clarification_questions if not q.answered]
     
     def has_exceeded_loop_limit(self) -> bool:
-        """Check if clarification loop limit has been exceeded."""
+        """Check if clarification loop limit has been exceeded.
+
+        Returns:
+            bool: True if the current loop count has reached or exceeded
+                the maximum allowed loops, False otherwise.
+        """
         return self.clarification_loop_count >= self.max_clarification_loops
     
     def to_dict(self) -> dict:
+        """Convert the session to a dictionary for serialization.
+
+        Returns:
+            dict: Dictionary representation containing all session data
+                including IDs, state, conversation history, and timestamps.
+        """
         return {
             "session_id": self.session_id,
             "thread_id": self.thread_id,
@@ -232,6 +308,16 @@ class Session:
     
     @classmethod
     def from_dict(cls, data: dict) -> "Session":
+        """Create a Session instance from a dictionary.
+
+        Args:
+            data: Dictionary containing all session fields including IDs,
+                initial_idea, state_machine_data, conversation_history,
+                clarification_questions, and timestamps.
+
+        Returns:
+            Session: A new instance populated from the dictionary.
+        """
         return cls(
             session_id=data["session_id"],
             thread_id=data["thread_id"],

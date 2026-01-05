@@ -2,7 +2,22 @@
 
 
 class SystemPrompts:
-    """System prompts for LLM interactions at each state."""
+    """System prompts for LLM interactions at each state.
+
+    This class contains all system prompts used to guide the LLM through
+    the prompt polishing workflow. Each prompt corresponds to a specific
+    state in the workflow state machine.
+
+    Attributes:
+        BASE_IDENTITY: The core identity prompt establishing the LLM's role.
+        INTAKE: Prompt for the initial intake state.
+        CLARIFICATION: Prompt for asking clarifying questions.
+        CLARIFICATION_WITH_CONTEXT: Prompt for follow-up clarification with prior answers.
+        SCOPE_FREEZE: Prompt for presenting and confirming the scope summary.
+        COMPILATION: Prompt for generating the final agent-ready prompt.
+        QUALITY_GATE_REVISION: Prompt for revising a prompt that failed quality checks.
+        SAFETY_CHECK: Prompt for analyzing project ideas for safety concerns.
+    """
     
     BASE_IDENTITY = """You are Prompt Therapy, an expert planning engine that transforms 
 rough project ideas into world-class, agent-ready implementation prompts.
@@ -210,7 +225,16 @@ Only flag truly malicious requests."""
 
     @classmethod
     def get_for_state(cls, state: str) -> str:
-        """Get the system prompt for a given state."""
+        """Get the system prompt for a given workflow state.
+
+        Args:
+            state: The workflow state name. Valid values are 'INTAKE',
+                'CLARIFICATION', 'SCOPE_FREEZE', and 'COMPILATION'.
+
+        Returns:
+            The system prompt string corresponding to the given state.
+            Falls back to BASE_IDENTITY if the state is not recognized.
+        """
         prompts = {
             "INTAKE": cls.INTAKE,
             "CLARIFICATION": cls.CLARIFICATION,

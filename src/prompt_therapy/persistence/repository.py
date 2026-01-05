@@ -26,6 +26,11 @@ class SessionRepository:
     """
     
     def __init__(self, database: Database):
+        """Initialize the session repository.
+        
+        Args:
+            database: Database instance for persistence operations.
+        """
         self.db = database
     
     def create_session(
@@ -273,7 +278,15 @@ class SessionRepository:
         conn, 
         row: dict,
     ) -> Session:
-        """Convert a database row to a Session object."""
+        """Convert a database row to a Session object.
+        
+        Args:
+            conn: Active database connection.
+            row: Dictionary containing session data from the database.
+            
+        Returns:
+            Session object populated with data from the row and related tables.
+        """
         session_id = row["session_id"]
         
         # Load conversation messages
@@ -333,7 +346,12 @@ class SessionRepository:
         )
     
     def _sync_messages(self, conn, session: Session) -> None:
-        """Sync conversation messages to database."""
+        """Sync conversation messages to database.
+        
+        Args:
+            conn: Active database connection.
+            session: Session object containing messages to sync.
+        """
         # Get existing message count
         cursor = conn.execute(
             "SELECT COUNT(*) FROM conversation_messages WHERE session_id = ?",
@@ -357,7 +375,12 @@ class SessionRepository:
             ))
     
     def _sync_questions(self, conn, session: Session) -> None:
-        """Sync clarification questions to database."""
+        """Sync clarification questions to database.
+        
+        Args:
+            conn: Active database connection.
+            session: Session object containing questions to sync.
+        """
         # Delete and re-insert (simpler than tracking changes)
         conn.execute(
             "DELETE FROM clarification_questions WHERE session_id = ?",

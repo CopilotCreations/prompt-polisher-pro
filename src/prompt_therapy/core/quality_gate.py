@@ -25,10 +25,20 @@ class QualityGateResult:
     
     @property
     def errors(self) -> list[QualityCheckResult]:
+        """Get all failed checks with error severity.
+
+        Returns:
+            list[QualityCheckResult]: List of failed quality checks with severity "error".
+        """
         return [c for c in self.checks if not c.passed and c.severity == "error"]
     
     @property
     def warnings(self) -> list[QualityCheckResult]:
+        """Get all failed checks with warning severity.
+
+        Returns:
+            list[QualityCheckResult]: List of failed quality checks with severity "warning".
+        """
         return [c for c in self.checks if not c.passed and c.severity == "warning"]
 
 
@@ -46,6 +56,11 @@ class QualityGate:
     MIN_SECTION_LENGTH = 20
     
     def __init__(self, session: Session):
+        """Initialize the quality gate with a session.
+
+        Args:
+            session: The session containing context and history for quality validation.
+        """
         self.session = session
     
     def run_checks(self, prompt: PolishedPrompt) -> QualityGateResult:
@@ -135,7 +150,14 @@ class QualityGate:
         )
     
     def _check_role(self, prompt: PolishedPrompt) -> QualityCheckResult:
-        """Check that role is defined."""
+        """Check that the role field is defined with sufficient detail.
+
+        Args:
+            prompt: The polished prompt to validate.
+
+        Returns:
+            QualityCheckResult indicating pass/fail with severity "error" if missing.
+        """
         if not prompt.role or len(prompt.role.strip()) < self.MIN_SECTION_LENGTH:
             return QualityCheckResult(
                 check_name="role_defined",
@@ -151,7 +173,14 @@ class QualityGate:
         )
     
     def _check_objective(self, prompt: PolishedPrompt) -> QualityCheckResult:
-        """Check that objective is clear and specific."""
+        """Check that the objective is clear, specific, and measurable.
+
+        Args:
+            prompt: The polished prompt to validate.
+
+        Returns:
+            QualityCheckResult indicating pass/fail with severity "error" if unclear.
+        """
         if not prompt.objective or len(prompt.objective.strip()) < self.MIN_SECTION_LENGTH:
             return QualityCheckResult(
                 check_name="objective_clear",
@@ -167,7 +196,14 @@ class QualityGate:
         )
     
     def _check_non_goals(self, prompt: PolishedPrompt) -> QualityCheckResult:
-        """Check that non-goals are defined."""
+        """Check that at least one non-goal is defined to set scope boundaries.
+
+        Args:
+            prompt: The polished prompt to validate.
+
+        Returns:
+            QualityCheckResult indicating pass/fail with severity "warning" if missing.
+        """
         if not prompt.non_goals or len(prompt.non_goals) < 1:
             return QualityCheckResult(
                 check_name="non_goals_defined",
@@ -186,7 +222,15 @@ class QualityGate:
         self, 
         prompt: PolishedPrompt
     ) -> QualityCheckResult:
-        """Check that functional requirements are sufficient."""
+        """Check that functional requirements meet the minimum count threshold.
+
+        Args:
+            prompt: The polished prompt to validate.
+
+        Returns:
+            QualityCheckResult indicating pass/fail with severity "error" if
+            fewer than MIN_REQUIREMENTS_COUNT functional requirements exist.
+        """
         if len(prompt.functional_requirements) < self.MIN_REQUIREMENTS_COUNT:
             return QualityCheckResult(
                 check_name="functional_requirements",
@@ -205,7 +249,14 @@ class QualityGate:
         self, 
         prompt: PolishedPrompt
     ) -> QualityCheckResult:
-        """Check that technical requirements are specified."""
+        """Check that at least one technical requirement is specified.
+
+        Args:
+            prompt: The polished prompt to validate.
+
+        Returns:
+            QualityCheckResult indicating pass/fail with severity "error" if missing.
+        """
         if len(prompt.technical_requirements) < 1:
             return QualityCheckResult(
                 check_name="technical_requirements",
@@ -221,7 +272,14 @@ class QualityGate:
         )
     
     def _check_architecture(self, prompt: PolishedPrompt) -> QualityCheckResult:
-        """Check that architecture guidelines exist."""
+        """Check that at least one architecture guideline is provided.
+
+        Args:
+            prompt: The polished prompt to validate.
+
+        Returns:
+            QualityCheckResult indicating pass/fail with severity "warning" if missing.
+        """
         if len(prompt.architecture_guidelines) < 1:
             return QualityCheckResult(
                 check_name="architecture_guidelines",
@@ -237,7 +295,18 @@ class QualityGate:
         )
     
     def _check_data_models(self, prompt: PolishedPrompt) -> QualityCheckResult:
-        """Check that data models are defined if applicable."""
+        """Check that data models are defined if applicable to the project.
+
+        This check always passes but issues a warning if no data models are defined,
+        as they may not be required for all projects.
+
+        Args:
+            prompt: The polished prompt to validate.
+
+        Returns:
+            QualityCheckResult that always passes, with an informational message
+            if models are defined or a warning suggestion if not.
+        """
         # Data models might not be needed for all projects
         if len(prompt.data_models) < 1:
             return QualityCheckResult(
@@ -254,7 +323,15 @@ class QualityGate:
         )
     
     def _check_edge_cases(self, prompt: PolishedPrompt) -> QualityCheckResult:
-        """Check that edge cases are considered."""
+        """Check that at least two edge cases or failure modes are documented.
+
+        Args:
+            prompt: The polished prompt to validate.
+
+        Returns:
+            QualityCheckResult indicating pass/fail with severity "warning" if
+            fewer than 2 edge cases are documented.
+        """
         if len(prompt.edge_cases) < 2:
             return QualityCheckResult(
                 check_name="edge_cases",
@@ -270,7 +347,14 @@ class QualityGate:
         )
     
     def _check_testing(self, prompt: PolishedPrompt) -> QualityCheckResult:
-        """Check that testing requirements exist."""
+        """Check that at least one testing requirement is specified.
+
+        Args:
+            prompt: The polished prompt to validate.
+
+        Returns:
+            QualityCheckResult indicating pass/fail with severity "warning" if missing.
+        """
         if len(prompt.testing_requirements) < 1:
             return QualityCheckResult(
                 check_name="testing_requirements",
@@ -286,7 +370,15 @@ class QualityGate:
         )
     
     def _check_delivery_format(self, prompt: PolishedPrompt) -> QualityCheckResult:
-        """Check that delivery format is specified."""
+        """Check that the delivery format is specified with sufficient detail.
+
+        Args:
+            prompt: The polished prompt to validate.
+
+        Returns:
+            QualityCheckResult indicating pass/fail with severity "error" if
+            delivery format is missing or too short (less than 10 characters).
+        """
         if not prompt.delivery_format or len(prompt.delivery_format) < 10:
             return QualityCheckResult(
                 check_name="delivery_format",
@@ -302,7 +394,19 @@ class QualityGate:
         )
     
     def _check_ambiguity(self, prompt: PolishedPrompt) -> QualityCheckResult:
-        """Check for ambiguous language in the prompt."""
+        """Check for ambiguous language patterns in all prompt sections.
+
+        Scans all text fields for words and phrases that indicate uncertainty
+        or lack of specificity, such as "should", "might", "possibly", "etc".
+
+        Args:
+            prompt: The polished prompt to validate.
+
+        Returns:
+            QualityCheckResult indicating pass/fail with severity "warning" if
+            ambiguous language is found. The message includes up to 5 examples
+            of ambiguous words detected.
+        """
         ambiguous_words = [
             "should", "might", "possibly", "maybe", "could", 
             "probably", "sometimes", "often", "usually",

@@ -27,12 +27,27 @@ class Database:
     SCHEMA_VERSION = 1
     
     def __init__(self, db_path: str = "prompt_therapy.db"):
+        """Initialize the database connection and ensure schema is up to date.
+
+        Args:
+            db_path: Path to the SQLite database file. Defaults to
+                "prompt_therapy.db" in the current directory.
+        """
         self.db_path = Path(db_path)
         self._ensure_schema()
     
     @contextmanager
     def connection(self) -> Generator[sqlite3.Connection, None, None]:
-        """Get a database connection with proper cleanup."""
+        """Get a database connection with proper cleanup.
+
+        Yields:
+            A configured SQLite connection with Row factory and foreign keys
+            enabled. The connection uses WAL journal mode for better
+            concurrent read/write performance.
+
+        Raises:
+            sqlite3.Error: If database connection or operations fail.
+        """
         conn = sqlite3.connect(
             str(self.db_path),
             detect_types=sqlite3.PARSE_DECLTYPES | sqlite3.PARSE_COLNAMES,
@@ -50,7 +65,11 @@ class Database:
             conn.close()
     
     def _ensure_schema(self) -> None:
-        """Create or migrate database schema."""
+        """Create or migrate database schema.
+
+        Checks the current schema version and applies any pending migrations.
+        Creates the schema_version table if it doesn't exist.
+        """
         with self.connection() as conn:
             # Schema version tracking
             conn.execute("""
@@ -72,7 +91,14 @@ class Database:
                 logger.info(f"Database schema updated to version {self.SCHEMA_VERSION}")
     
     def _create_tables(self, conn: sqlite3.Connection) -> None:
-        """Create all database tables."""
+        """Create all database tables.
+
+        Creates the sessions, conversation_messages, and clarification_questions
+        tables along with their indexes.
+
+        Args:
+            conn: Active SQLite database connection to use for table creation.
+        """
         
         # Sessions table - main session storage
         conn.execute("""

@@ -10,7 +10,11 @@ class TestQualityGate:
     
     @pytest.fixture
     def sample_session(self):
-        """Create a sample session."""
+        """Create a sample session for testing.
+
+        Returns:
+            Session: A session object with test data for quality gate testing.
+        """
         return Session(
             session_id="test-123",
             thread_id="thread-456",
@@ -22,7 +26,11 @@ class TestQualityGate:
     
     @pytest.fixture
     def complete_prompt(self):
-        """Create a complete, valid prompt."""
+        """Create a complete, valid prompt with all required fields populated.
+
+        Returns:
+            PolishedPrompt: A fully populated prompt that should pass all quality checks.
+        """
         return PolishedPrompt(
             role="You are an experienced Python developer building CLI applications",
             objective="Create a dotfiles management tool that syncs configuration files across machines",
@@ -55,7 +63,12 @@ class TestQualityGate:
     
     @pytest.fixture
     def incomplete_prompt(self):
-        """Create an incomplete prompt missing required fields."""
+        """Create an incomplete prompt missing required fields.
+
+        Returns:
+            PolishedPrompt: A prompt with empty or insufficient fields that should
+                fail quality checks.
+        """
         return PolishedPrompt(
             role="",  # Empty
             objective="Do something",  # Too short
@@ -70,7 +83,12 @@ class TestQualityGate:
         )
     
     def test_complete_prompt_passes(self, sample_session, complete_prompt):
-        """Test that a complete prompt passes the quality gate."""
+        """Test that a complete prompt passes the quality gate.
+
+        Args:
+            sample_session: Pytest fixture providing a test session.
+            complete_prompt: Pytest fixture providing a fully populated prompt.
+        """
         gate = QualityGate(sample_session)
         result = gate.run_checks(complete_prompt)
         
@@ -78,7 +96,12 @@ class TestQualityGate:
         assert len(result.errors) == 0
     
     def test_incomplete_prompt_fails(self, sample_session, incomplete_prompt):
-        """Test that an incomplete prompt fails the quality gate."""
+        """Test that an incomplete prompt fails the quality gate.
+
+        Args:
+            sample_session: Pytest fixture providing a test session.
+            incomplete_prompt: Pytest fixture providing a prompt with missing fields.
+        """
         gate = QualityGate(sample_session)
         result = gate.run_checks(incomplete_prompt)
         
@@ -86,7 +109,12 @@ class TestQualityGate:
         assert len(result.errors) > 0
     
     def test_role_check(self, sample_session, complete_prompt):
-        """Test role validation."""
+        """Test role validation for empty and non-empty values.
+
+        Args:
+            sample_session: Pytest fixture providing a test session.
+            complete_prompt: Pytest fixture providing a fully populated prompt.
+        """
         gate = QualityGate(sample_session)
         
         # Valid role
@@ -99,7 +127,12 @@ class TestQualityGate:
         assert check.passed is False
     
     def test_functional_requirements_minimum(self, sample_session, complete_prompt):
-        """Test minimum functional requirements check."""
+        """Test that at least 3 functional requirements are required.
+
+        Args:
+            sample_session: Pytest fixture providing a test session.
+            complete_prompt: Pytest fixture providing a fully populated prompt.
+        """
         gate = QualityGate(sample_session)
         
         # Valid - 3 requirements
@@ -112,7 +145,12 @@ class TestQualityGate:
         assert check.passed is False
     
     def test_ambiguity_detection(self, sample_session, complete_prompt):
-        """Test detection of ambiguous language."""
+        """Test detection of ambiguous language in prompts.
+
+        Args:
+            sample_session: Pytest fixture providing a test session.
+            complete_prompt: Pytest fixture providing a fully populated prompt.
+        """
         gate = QualityGate(sample_session)
         
         # No ambiguity
@@ -126,7 +164,12 @@ class TestQualityGate:
         assert "maybe" in check.message or "should" in check.message
     
     def test_revision_hints_generated(self, sample_session, incomplete_prompt):
-        """Test that revision hints are generated for failures."""
+        """Test that revision hints are generated for quality check failures.
+
+        Args:
+            sample_session: Pytest fixture providing a test session.
+            incomplete_prompt: Pytest fixture providing a prompt with missing fields.
+        """
         gate = QualityGate(sample_session)
         result = gate.run_checks(incomplete_prompt)
         
@@ -137,7 +180,11 @@ class TestQualityGateResult:
     """Tests for QualityGateResult dataclass."""
     
     def test_errors_property(self):
-        """Test errors property filters correctly."""
+        """Test that errors property filters only error-level check results.
+
+        Verifies that the errors property returns only checks with severity
+        'error', excluding 'info' and 'warning' levels.
+        """
         from prompt_therapy.core.quality_gate import QualityCheckResult
         
         checks = [
@@ -152,7 +199,11 @@ class TestQualityGateResult:
         assert result.errors[0].check_name == "check2"
     
     def test_warnings_property(self):
-        """Test warnings property filters correctly."""
+        """Test that warnings property filters only warning-level check results.
+
+        Verifies that the warnings property returns only checks with severity
+        'warning', excluding 'info' and 'error' levels.
+        """
         from prompt_therapy.core.quality_gate import QualityCheckResult
         
         checks = [

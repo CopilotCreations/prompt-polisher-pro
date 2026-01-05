@@ -27,6 +27,12 @@ class StateTransitionError(Exception):
     """Raised when an invalid state transition is attempted."""
     
     def __init__(self, current_state: State, target_state: State):
+        """Initialize a state transition error.
+
+        Args:
+            current_state: The state the machine is currently in.
+            target_state: The state that was attempted to transition to.
+        """
         self.current_state = current_state
         self.target_state = target_state
         super().__init__(
@@ -78,25 +84,52 @@ class StateMachine:
     }
     
     def __init__(self, initial_state: State = State.INIT):
+        """Initialize the state machine.
+
+        Args:
+            initial_state: The starting state. Defaults to State.INIT.
+        """
         self._state = initial_state
         self._history: list[tuple[State, State]] = []
     
     @property
     def state(self) -> State:
-        """Current state of the machine."""
+        """Get the current state of the machine.
+
+        Returns:
+            The current State enum value.
+        """
         return self._state
     
     @property
     def history(self) -> list[tuple[State, State]]:
-        """List of state transitions that have occurred."""
+        """Get the list of state transitions that have occurred.
+
+        Returns:
+            A copy of the transition history as a list of (from_state, to_state) tuples.
+        """
         return self._history.copy()
     
     def can_transition(self, target: State) -> bool:
-        """Check if transition to target state is valid."""
+        """Check if transition to target state is valid.
+
+        Args:
+            target: The state to check transition validity for.
+
+        Returns:
+            True if the transition is allowed, False otherwise.
+        """
         return (self._state, target) in self.VALID_TRANSITIONS
     
     def requires_confirmation(self, target: State) -> bool:
-        """Check if transition to target requires user confirmation."""
+        """Check if transition to target requires user confirmation.
+
+        Args:
+            target: The state to check confirmation requirement for.
+
+        Returns:
+            True if user confirmation is required, False otherwise.
+        """
         return (self._state, target) in self.CONFIRMATION_REQUIRED
     
     def transition(self, target: State, confirmed: bool = False) -> State:
@@ -128,11 +161,19 @@ class StateMachine:
         return self._state
     
     def is_terminal(self) -> bool:
-        """Check if the current state is terminal."""
+        """Check if the current state is terminal.
+
+        Returns:
+            True if the state is COMPLETED or ABANDONED, False otherwise.
+        """
         return self._state in (State.COMPLETED, State.ABANDONED)
     
     def is_user_facing(self) -> bool:
-        """Check if the current state produces user-visible output."""
+        """Check if the current state produces user-visible output.
+
+        Returns:
+            True if the state allows user-facing output, False otherwise.
+        """
         return self._state in (
             State.INTAKE,
             State.CLARIFICATION,
@@ -141,7 +182,11 @@ class StateMachine:
         )
     
     def get_allowed_outputs(self) -> list[str]:
-        """Get the types of outputs allowed in the current state."""
+        """Get the types of outputs allowed in the current state.
+
+        Returns:
+            A list of output type strings permitted in the current state.
+        """
         output_map = {
             State.INIT: [],
             State.INTAKE: ["acknowledgment", "process_explanation"],
@@ -156,7 +201,11 @@ class StateMachine:
         return output_map.get(self._state, [])
     
     def serialize(self) -> dict:
-        """Serialize state machine for persistence."""
+        """Serialize state machine for persistence.
+
+        Returns:
+            A dictionary containing the current state name and transition history.
+        """
         return {
             "state": self._state.name,
             "history": [(f.name, t.name) for f, t in self._history],
@@ -164,7 +213,14 @@ class StateMachine:
     
     @classmethod
     def deserialize(cls, data: dict) -> "StateMachine":
-        """Deserialize state machine from persistence."""
+        """Deserialize state machine from persistence.
+
+        Args:
+            data: A dictionary with 'state' and 'history' keys from serialize().
+
+        Returns:
+            A new StateMachine instance restored to the serialized state.
+        """
         machine = cls(State[data["state"]])
         machine._history = [
             (State[f], State[t]) for f, t in data["history"]

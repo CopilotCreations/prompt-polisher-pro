@@ -22,6 +22,11 @@ class ThreadManager:
     THREAD_AUTO_ARCHIVE_DURATION = 60  # minutes
     
     def __init__(self, bot: discord.Bot):
+        """Initialize the ThreadManager.
+        
+        Args:
+            bot: The Discord bot instance.
+        """
         self.bot = bot
     
     async def create_polishing_thread(

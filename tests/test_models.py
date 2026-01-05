@@ -15,7 +15,11 @@ class TestClarificationQuestion:
     """Tests for ClarificationQuestion model."""
     
     def test_create_question(self):
-        """Test creating a clarification question."""
+        """Test creating a clarification question.
+
+        Verifies that a ClarificationQuestion can be created with the expected
+        attributes and default values for answered and answer fields.
+        """
         q = ClarificationQuestion(
             question="What language should this be written in?",
             dimension=ClarificationDimension.TECHNICAL_CONSTRAINTS,
@@ -29,7 +33,11 @@ class TestClarificationQuestion:
         assert q.answer is None
     
     def test_question_serialization(self):
-        """Test question to_dict and from_dict."""
+        """Test question to_dict and from_dict.
+
+        Verifies that a ClarificationQuestion can be serialized to a dictionary
+        and restored with all attributes preserved.
+        """
         q = ClarificationQuestion(
             question="What is the target audience?",
             dimension=ClarificationDimension.PROBLEM_DEFINITION,
@@ -52,7 +60,11 @@ class TestConversationMessage:
     """Tests for ConversationMessage model."""
     
     def test_create_message(self):
-        """Test creating a conversation message."""
+        """Test creating a conversation message.
+
+        Verifies that a ConversationMessage can be created with role and content,
+        and that timestamp is automatically set.
+        """
         msg = ConversationMessage(
             role="user",
             content="I want to build a CLI tool",
@@ -63,7 +75,11 @@ class TestConversationMessage:
         assert isinstance(msg.timestamp, datetime)
     
     def test_message_with_state(self):
-        """Test message with state tracking."""
+        """Test message with state tracking.
+
+        Verifies that a ConversationMessage can include state_at_time attribute
+        to track the state machine state when the message was created.
+        """
         msg = ConversationMessage(
             role="assistant",
             content="Let me ask some questions",
@@ -73,7 +89,11 @@ class TestConversationMessage:
         assert msg.state_at_time == "CLARIFICATION"
     
     def test_message_serialization(self):
-        """Test message to_dict and from_dict."""
+        """Test message to_dict and from_dict.
+
+        Verifies that a ConversationMessage can be serialized to a dictionary
+        and restored with all attributes preserved.
+        """
         msg = ConversationMessage(
             role="user",
             content="Test content",
@@ -93,7 +113,11 @@ class TestPolishedPrompt:
     
     @pytest.fixture
     def sample_prompt(self):
-        """Create a sample polished prompt."""
+        """Create a sample polished prompt.
+
+        Returns:
+            PolishedPrompt: A fully populated polished prompt instance for testing.
+        """
         return PolishedPrompt(
             role="You are a Python developer creating a CLI tool",
             objective="Build a dotfiles manager with sync capabilities",
@@ -127,7 +151,14 @@ class TestPolishedPrompt:
         )
     
     def test_to_markdown(self, sample_prompt):
-        """Test markdown generation."""
+        """Test markdown generation.
+
+        Args:
+            sample_prompt: Pytest fixture providing a sample PolishedPrompt.
+
+        Verifies that to_markdown() produces a properly formatted markdown
+        string containing all expected sections and content.
+        """
         md = sample_prompt.to_markdown()
         
         assert "# ROLE" in md
@@ -146,7 +177,14 @@ class TestPolishedPrompt:
         assert "GUI interface" in md
     
     def test_serialization(self, sample_prompt):
-        """Test prompt to_dict and from_dict."""
+        """Test prompt to_dict and from_dict.
+
+        Args:
+            sample_prompt: Pytest fixture providing a sample PolishedPrompt.
+
+        Verifies that a PolishedPrompt can be serialized to a dictionary
+        and restored with all attributes preserved.
+        """
         data = sample_prompt.to_dict()
         restored = PolishedPrompt.from_dict(data)
         
@@ -161,7 +199,11 @@ class TestSession:
     
     @pytest.fixture
     def sample_session(self):
-        """Create a sample session."""
+        """Create a sample session.
+
+        Returns:
+            Session: A session instance with test data for testing.
+        """
         return Session(
             session_id="test-123",
             thread_id="thread-456",
@@ -172,7 +214,14 @@ class TestSession:
         )
     
     def test_add_message(self, sample_session):
-        """Test adding messages to session."""
+        """Test adding messages to session.
+
+        Args:
+            sample_session: Pytest fixture providing a sample Session.
+
+        Verifies that add_message() correctly appends a ConversationMessage
+        to the session's conversation history.
+        """
         sample_session.add_message("user", "Hello", "INIT")
         
         assert len(sample_session.conversation_history) == 1
@@ -180,7 +229,14 @@ class TestSession:
         assert sample_session.conversation_history[0].content == "Hello"
     
     def test_get_unanswered_questions(self, sample_session):
-        """Test getting unanswered questions."""
+        """Test getting unanswered questions.
+
+        Args:
+            sample_session: Pytest fixture providing a sample Session.
+
+        Verifies that get_unanswered_questions() returns only questions
+        that have not been answered.
+        """
         sample_session.clarification_questions = [
             ClarificationQuestion(
                 question="Q1?",
@@ -201,7 +257,14 @@ class TestSession:
         assert unanswered[0].question == "Q2?"
     
     def test_has_exceeded_loop_limit(self, sample_session):
-        """Test loop limit checking."""
+        """Test loop limit checking.
+
+        Args:
+            sample_session: Pytest fixture providing a sample Session.
+
+        Verifies that has_exceeded_loop_limit() correctly identifies when
+        the clarification loop count has reached or exceeded the maximum.
+        """
         sample_session.max_clarification_loops = 5
         sample_session.clarification_loop_count = 4
         assert sample_session.has_exceeded_loop_limit() is False
@@ -210,7 +273,14 @@ class TestSession:
         assert sample_session.has_exceeded_loop_limit() is True
     
     def test_serialization(self, sample_session):
-        """Test session to_dict and from_dict."""
+        """Test session to_dict and from_dict.
+
+        Args:
+            sample_session: Pytest fixture providing a sample Session.
+
+        Verifies that a Session can be serialized to a dictionary
+        and restored with all attributes including conversation history.
+        """
         sample_session.add_message("user", "Test", "INIT")
         
         data = sample_session.to_dict()
@@ -226,13 +296,21 @@ class TestClarificationDimension:
     """Tests for ClarificationDimension enum."""
     
     def test_all_dimensions_have_descriptions(self):
-        """Test that all dimensions have descriptions."""
+        """Test that all dimensions have descriptions.
+
+        Verifies that every ClarificationDimension enum member has a
+        non-empty description attribute.
+        """
         for dimension in ClarificationDimension:
             assert dimension.description is not None
             assert len(dimension.description) > 0
     
     def test_dimension_descriptions(self):
-        """Test specific dimension descriptions."""
+        """Test specific dimension descriptions.
+
+        Verifies that specific dimension descriptions contain expected
+        keywords relevant to their purpose.
+        """
         assert "problem" in ClarificationDimension.PROBLEM_DEFINITION.description.lower()
         assert "feature" in ClarificationDimension.FUNCTIONAL_SCOPE.description.lower() or \
                "capabilit" in ClarificationDimension.FUNCTIONAL_SCOPE.description.lower()
